@@ -1,0 +1,4 @@
+@model DemoMVC.ViewModels.ExamFormViewModel
+@{ ViewData["Title"] = "Tạo kỳ thi"; }
+<section class="page-heading"><div><p class="eyebrow">TỔ CHỨC THI</p><h1>Tạo kỳ thi</h1><p class="muted">Điểm tối đa và ngưỡng đạt là cấu hình cho kỳ thi này, không được đặt mặc định thay quy định HUMG.</p></div><a class="button button-quiet" asp-action="Index">← Danh sách</a></section>
+<partial name="_Form" model="Model" />

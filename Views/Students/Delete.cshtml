@@ -1,0 +1,8 @@
+@model DemoMVC.Models.Student
+@{ ViewData["Title"] = "Xóa sinh viên"; }
+<section class="page-heading"><div><p class="eyebrow">XÁC NHẬN THAO TÁC</p><h1>Xóa sinh viên</h1><p class="muted">Thao tác này không thể hoàn tác.</p></div></section>
+<section class="panel confirm-panel">
+    <div class="warning-icon">!</div><h2>Bạn có chắc muốn xóa hồ sơ này?</h2><p><strong>@Model.FullName</strong> · @Model.StudentCode</p>
+    @if (Model.ExamRegistrations.Count > 0){<p class="inline-alert">Sinh viên đã có trong danh sách dự thi. Không thể xóa để tránh mất lịch sử và phát sinh dữ liệu mồ côi.</p><a class="button button-secondary" asp-action="Details" asp-route-id="@Model.Id">Quay lại hồ sơ</a>}
+    else{<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions"><a class="button button-quiet" asp-action="Details" asp-route-id="@Model.Id">Hủy</a><button class="button button-danger" type="submit">Xác nhận xóa</button></form>}
+</section>

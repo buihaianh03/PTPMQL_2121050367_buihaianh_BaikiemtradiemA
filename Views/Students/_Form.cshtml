@@ -1,0 +1,16 @@
+@model DemoMVC.ViewModels.StudentFormViewModel
+<form asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="panel form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <div class="form-grid">
+        <div class="field"><label asp-for="StudentCode"></label><input asp-for="StudentCode" autocomplete="off" /><span asp-validation-for="StudentCode"></span></div>
+        <div class="field"><label asp-for="FullName"></label><input asp-for="FullName" autocomplete="name" /><span asp-validation-for="FullName"></span></div>
+        <div class="field"><label asp-for="BirthDate"></label><input asp-for="BirthDate" /><span asp-validation-for="BirthDate"></span></div>
+        <div class="field"><label asp-for="Gender"></label><select asp-for="Gender"><option value="">Chọn giới tính</option>@foreach (string gender in ViewBag.Genders){<option value="@gender">@gender</option>}</select><span asp-validation-for="Gender"></span></div>
+        <div class="field"><label asp-for="Faculty"></label><input asp-for="Faculty" /><span asp-validation-for="Faculty"></span></div>
+        <div class="field"><label asp-for="ClassName"></label><input asp-for="ClassName" /><span asp-validation-for="ClassName"></span></div>
+        <div class="field"><label asp-for="Cohort"></label><input asp-for="Cohort" placeholder="Ví dụ: 2024–2028" /><span asp-validation-for="Cohort"></span></div>
+        <div class="field"><label asp-for="Email"></label><input asp-for="Email" type="email" autocomplete="email" /><span asp-validation-for="Email"></span></div>
+        <div class="field"><label asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" autocomplete="tel" /><span asp-validation-for="PhoneNumber"></span></div>
+    </div>
+    <div class="form-actions"><a class="button button-quiet" asp-action="Index">Hủy</a><button type="submit" class="button button-primary">@(Model.Id.HasValue ? "Lưu thay đổi" : "Lưu sinh viên")</button></div>
+</form>

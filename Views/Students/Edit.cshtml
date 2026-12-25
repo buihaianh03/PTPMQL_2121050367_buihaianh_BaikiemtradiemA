@@ -1,0 +1,4 @@
+@model DemoMVC.ViewModels.StudentFormViewModel
+@{ ViewData["Title"] = "Cập nhật sinh viên"; }
+<section class="page-heading"><div><p class="eyebrow">HỒ SƠ SINH VIÊN</p><h1>Cập nhật sinh viên</h1><p class="muted">Mã sinh viên phải là duy nhất trong hệ thống.</p></div><a class="button button-quiet" asp-action="Details" asp-route-id="@Model.Id">← Chi tiết</a></section>
+<partial name="_Form" model="Model" />

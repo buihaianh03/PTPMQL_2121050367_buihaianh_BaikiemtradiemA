@@ -1,0 +1,21 @@
+@page
+@model DemoMVC.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Tạo tài khoản";
+}
+
+<section class="auth-page">
+    <div class="auth-card">
+        <div class="auth-heading"><span class="auth-mark">H</span><p class="eyebrow">THIẾT LẬP LẦN ĐẦU</p><h1>Tạo tài khoản quản trị</h1><p class="muted">Tài khoản đầu tiên được gán quyền quản trị hệ thống.</p></div>
+        <form method="post" class="auth-form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="field"><label asp-for="Input.Email"></label><input asp-for="Input.Email" autocomplete="email" placeholder="ten@humg.edu.vn" /><span asp-validation-for="Input.Email"></span></div>
+            <div class="field"><label asp-for="Input.Password"></label><input asp-for="Input.Password" autocomplete="new-password" placeholder="Tối thiểu 10 ký tự" /><span asp-validation-for="Input.Password"></span><small>Mật khẩu cần chữ hoa, chữ thường, số và ký tự đặc biệt.</small></div>
+            <div class="field"><label asp-for="Input.ConfirmPassword"></label><input asp-for="Input.ConfirmPassword" autocomplete="new-password" placeholder="Nhập lại mật khẩu" /><span asp-validation-for="Input.ConfirmPassword"></span></div>
+            <button type="submit" class="button button-primary auth-submit">Khởi tạo quản trị</button>
+        </form>
+        <p class="auth-switch">Đã có tài khoản? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Đăng nhập</a></p>
+        <p class="auth-footnote">Trang khởi tạo tự khóa sau khi tài khoản quản trị đầu tiên được tạo.</p>
+    </div>
+</section>

@@ -1,0 +1,33 @@
+@model DemoMVC.Models.Student
+@{ ViewData["Title"] = "Chi tiết sinh viên"; }
+<section class="page-heading"><div><p class="eyebrow">HỒ SƠ SINH VIÊN · @Model.StudentCode</p><h1>@Model.FullName</h1><p class="muted">@Model.Faculty · @Model.ClassName · Khóa @Model.Cohort</p></div><div class="heading-actions"><a class="button button-secondary" asp-action="Edit" asp-route-id="@Model.Id">Sửa hồ sơ</a><a class="button button-quiet" asp-action="Index">Danh sách</a></div></section>
+<section class="detail-grid">
+    <article class="panel"><div class="panel-heading"><h2>Thông tin cá nhân</h2></div><dl class="detail-list">
+        <div><dt>Mã sinh viên</dt><dd>@Model.StudentCode</dd></div><div><dt>Ngày sinh</dt><dd>@(Model.BirthDate?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div><div><dt>Giới tính</dt><dd>@Model.Gender</dd></div><div><dt>Khoa</dt><dd>@Model.Faculty</dd></div><div><dt>Lớp</dt><dd>@Model.ClassName</dd></div><div><dt>Khóa học</dt><dd>@Model.Cohort</dd></div><div><dt>Email</dt><dd>@(Model.Email ?? "Chưa cập nhật")</dd></div><div><dt>Điện thoại</dt><dd>@(Model.PhoneNumber ?? "Chưa cập nhật")</dd></div>
+    </dl></article>
+    <article class="panel history-panel"><div class="panel-heading"><div><h2>Lịch sử thi</h2><p class="muted">@Model.ExamRegistrations.Sum(reg => reg.Results.Count) lượt đã có điểm</p></div></div>
+        @if (Model.ExamRegistrations.Count == 0){<div class="empty-state compact"><strong>Chưa có kỳ thi</strong><p>Sinh viên chưa được thêm vào danh sách dự thi.</p></div>}
+        else
+        {
+            <div class="table-wrap"><table><thead><tr><th>Kỳ thi</th><th>Lần thi</th><th>Điểm</th><th>Kết quả</th></tr></thead><tbody>
+            @foreach (var registration in Model.ExamRegistrations.OrderByDescending(reg => reg.Exam.StartsAt))
+            {
+                @if (registration.Results.Count == 0){<tr><td><a asp-controller="Exams" asp-action="Details" asp-route-id="@registration.ExamId">@registration.Exam.Name</a><small class="table-sub">@registration.Exam.ExamCode</small></td><td>—</td><td>Chưa nhập</td><td><span class="status status-pending">Đang xử lý</span></td></tr>}
+                @foreach (var result in registration.Results.OrderBy(result => result.AttemptNumber))
+                {
+                    <tr><td><a asp-controller="Exams" asp-action="Details" asp-route-id="@registration.ExamId">@registration.Exam.Name</a><small class="table-sub">@registration.Exam.ExamCode</small></td><td>Lần @result.AttemptNumber</td><td>@result.Score.ToString("0.##") / @registration.Exam.MaximumScore.ToString("0.##")</td><td><span class="status @(result.Score >= registration.Exam.PassingScore ? "status-pass" : "status-fail")">@(result.Score >= registration.Exam.PassingScore ? "Đạt" : "Chưa đạt")</span></td></tr>
+                }
+            }
+            </tbody></table></div>
+        }
+    </article>
+</section>
+<section class="danger-zone"><p>Xóa hồ sơ chỉ khả dụng khi sinh viên chưa được xếp vào kỳ thi.</p><button class="button button-danger-outline" type="button" data-dialog-open="delete-student">Xóa sinh viên</button></section>
+<dialog class="confirm-dialog" id="delete-student" aria-labelledby="delete-student-title">
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="warning-icon">!</div><h2 id="delete-student-title">Xóa hồ sơ sinh viên?</h2>
+        <p><strong>@Model.FullName</strong> · @Model.StudentCode</p>
+        <p>Hồ sơ có liên kết dự thi sẽ được giữ lại để bảo toàn lịch sử.</p>
+        <div class="form-actions"><button class="button button-quiet" type="button" data-dialog-close>Hủy</button><button class="button button-danger" type="submit">Xác nhận xóa</button></div>
+    </form>
+</dialog>

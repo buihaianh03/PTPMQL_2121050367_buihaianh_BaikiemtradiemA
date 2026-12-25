@@ -1,0 +1,16 @@
+@model DemoMVC.ViewModels.ExamFormViewModel
+<form asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="panel form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <div class="form-grid">
+        <div class="field"><label asp-for="ExamCode"></label><input asp-for="ExamCode" autocomplete="off" /><span asp-validation-for="ExamCode"></span></div>
+        <div class="field"><label asp-for="Name"></label><input asp-for="Name" /><span asp-validation-for="Name"></span></div>
+        <div class="field"><label asp-for="ExamType"></label><input asp-for="ExamType" placeholder="Nhập loại hình theo kỳ thi" /><span asp-validation-for="ExamType"></span></div>
+        <div class="field"><label asp-for="StartsAt"></label><input asp-for="StartsAt" type="datetime-local" value="@Model.StartsAt.ToString("yyyy-MM-ddTHH:mm")" /><span asp-validation-for="StartsAt"></span></div>
+        <div class="field"><label asp-for="DurationMinutes"></label><input asp-for="DurationMinutes" /><span asp-validation-for="DurationMinutes"></span></div>
+        <div class="field"><label asp-for="Location"></label><input asp-for="Location" /><span asp-validation-for="Location"></span></div>
+        <div class="field"><label asp-for="MaximumScore"></label><input asp-for="MaximumScore" min="0" step="any" /><span asp-validation-for="MaximumScore"></span><small>Nhập thang điểm chính thức áp dụng cho kỳ thi.</small></div>
+        <div class="field"><label asp-for="PassingScore"></label><input asp-for="PassingScore" min="0" step="any" /><span asp-validation-for="PassingScore"></span><small>Không có giá trị mặc định; cần cấu hình trước khi lưu.</small></div>
+        <div class="field field-wide"><label asp-for="Description"></label><textarea asp-for="Description" rows="4"></textarea><span asp-validation-for="Description"></span></div>
+    </div>
+    <div class="form-actions"><a class="button button-quiet" asp-action="Index">Hủy</a><button type="submit" class="button button-primary">@(Model.Id.HasValue ? "Lưu thay đổi" : "Tạo kỳ thi")</button></div>
+</form>

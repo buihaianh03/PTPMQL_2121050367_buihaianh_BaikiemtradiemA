@@ -1,0 +1,110 @@
+@model DemoMVC.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+    var maxAttempts = Math.Max(1, Model.MonthlyStats.Max(stat => stat.AttemptCount));
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">HUMG · QUẢN TRỊ ĐÀO TẠO</p>
+        <h1>Tổng quan</h1>
+        <p class="muted">Tình hình kết quả thi chuẩn đầu ra ngoại ngữ</p>
+    </div>
+    <a class="button button-primary" asp-controller="Exams" asp-action="Create">+ Tạo kỳ thi</a>
+</section>
+
+<section class="stat-grid" aria-label="Thống kê tổng quan">
+    <article class="stat-card">
+        <span class="stat-icon icon-blue">SV</span>
+        <div><p>Tổng sinh viên</p><strong>@Model.StudentCount</strong></div>
+        <a asp-controller="Students" asp-action="Index" aria-label="Xem danh sách sinh viên">↗</a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-icon icon-violet">KT</span>
+        <div><p>Tổng kỳ thi</p><strong>@Model.ExamCount</strong></div>
+        <a asp-controller="Exams" asp-action="Index" aria-label="Xem danh sách kỳ thi">↗</a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-icon icon-cyan">LT</span>
+        <div><p>Lượt thi đã nhập kết quả</p><strong>@Model.AttemptCount</strong></div>
+        <a asp-controller="Results" asp-action="Index" aria-label="Xem kết quả thi">↗</a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-icon icon-green">ĐẠT</span>
+        <div><p>Tỷ lệ đạt trên kết quả đã nhập</p><strong>@Model.PassRate.ToString("0.#")%</strong></div>
+        <span class="muted small">@Model.PassedCount đạt · @Model.FailedCount chưa đạt</span>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel chart-panel">
+        <div class="panel-heading">
+            <div><h2>Xu hướng kết quả</h2><p class="muted">Sáu tháng gần nhất · theo lần thi đã nhập điểm</p></div>
+            <span class="chart-legend"><i></i> Đạt <i class="legend-failed"></i> Chưa đạt</span>
+        </div>
+        @if (Model.AttemptCount == 0)
+        {
+            <div class="empty-state"><span class="empty-mark">—</span><strong>Chưa có kết quả</strong><p>Số liệu biểu đồ sẽ xuất hiện khi có kết quả thi thực tế.</p></div>
+        }
+        else
+        {
+            <div class="bar-chart" role="img" aria-label="Biểu đồ số lượt thi đạt và chưa đạt theo tháng">
+                @foreach (var stat in Model.MonthlyStats)
+                {
+                    var totalHeight = stat.AttemptCount == 0 ? 0 : Math.Max(8, stat.AttemptCount * 100 / maxAttempts);
+                    var passedHeight = stat.AttemptCount == 0 ? 0 : stat.PassedCount * 100 / stat.AttemptCount;
+                    <div class="bar-column" title="@stat.Label: @stat.PassedCount đạt, @stat.FailedCount chưa đạt">
+                        <div class="bar-track">
+                            @if (stat.AttemptCount > 0)
+                            {
+                                <div class="bar-stack" style="height:@(totalHeight)%">
+                                    <span class="bar-passed" style="height:@(passedHeight)%"></span>
+                                    <span class="bar-failed" style="height:@(100 - passedHeight)%"></span>
+                                </div>
+                            }
+                        </div>
+                        <strong>@stat.AttemptCount</strong><span>@stat.Label</span>
+                    </div>
+                }
+            </div>
+        }
+    </article>
+
+    <article class="panel">
+        <div class="panel-heading"><div><h2>Kỳ thi sắp tới</h2><p class="muted">Theo lịch đã cấu hình</p></div><a asp-controller="Exams" asp-action="Index" class="text-link">Tất cả</a></div>
+        @if (Model.UpcomingExams.Count == 0)
+        {
+            <div class="empty-state compact"><strong>Chưa có kỳ thi sắp tới</strong><p>Tạo kỳ thi để bắt đầu lập danh sách dự thi.</p></div>
+        }
+        else
+        {
+            <div class="upcoming-list">
+                @foreach (var exam in Model.UpcomingExams)
+                {
+                    <a class="upcoming-item" asp-controller="Exams" asp-action="Details" asp-route-id="@exam.Id">
+                        <span class="date-tile"><strong>@exam.StartsAt.ToString("dd")</strong><small>@exam.StartsAt.ToString("MMM")</small></span>
+                        <span class="upcoming-copy"><strong>@exam.Name</strong><small>@exam.ExamCode · @exam.ExamType</small></span>
+                        <span class="muted small">@exam.StartsAt.ToString("HH:mm")</span>
+                    </a>
+                }
+            </div>
+        }
+    </article>
+</section>
+
+<section class="panel activity-panel">
+    <div class="panel-heading"><div><h2>Hoạt động mới nhất</h2><p class="muted">Lịch sử thao tác được ghi nhận trong hệ thống</p></div></div>
+    @if (Model.RecentActivities.Count == 0)
+    {
+        <div class="empty-state compact"><strong>Chưa có hoạt động</strong><p>Các thao tác thêm, sửa và nhập kết quả sẽ được ghi tại đây.</p></div>
+    }
+    else
+    {
+        <div class="activity-list">
+            @foreach (var activity in Model.RecentActivities)
+            {
+                <div class="activity-item"><span class="activity-dot"></span><div><strong>@activity.Action</strong><p>@activity.Details</p></div><time>@activity.CreatedAt.ToString("dd/MM/yyyy HH:mm")</time></div>
+            }
+        </div>
+    }
+</section>

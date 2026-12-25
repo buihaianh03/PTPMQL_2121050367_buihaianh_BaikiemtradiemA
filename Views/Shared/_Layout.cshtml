@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f8fc" />
+    <title>@ViewData["Title"] · HUMG</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/DemoMVC.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">H</span>
+                <span class="brand-copy"><strong>HUMG</strong><small>QUẢN LÝ ĐÀO TẠO</small></span>
+            </a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="nav-label">WORKSPACE</div>
+                <nav class="side-nav" aria-label="Điều hướng chính">
+                    <a asp-controller="Home" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"><span class="nav-symbol">▦</span>Tổng quan</a>
+                    <a asp-controller="Students" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Students" ? "active" : "")"><span class="nav-symbol">♙</span>Sinh viên</a>
+                    <a asp-controller="Exams" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Exams" ? "active" : "")"><span class="nav-symbol">▣</span>Kỳ thi</a>
+                    <a asp-controller="Results" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Results" ? "active" : "")"><span class="nav-symbol">✓</span>Kết quả thi</a>
+                </nav>
+                <div class="sidebar-note"><span class="online-dot"></span><span><strong>Hệ thống hoạt động</strong><small>Dữ liệu lưu trữ nội bộ</small></span></div>
+            }
+            else
+            {
+                <div class="sidebar-note"><span class="online-dot"></span><span><strong>HUMG</strong><small>Chuẩn đầu ra ngoại ngữ</small></span></div>
+            }
+        </aside>
+
+        <div class="main-shell">
+            <header class="topbar">
+                <button type="button" class="menu-toggle" data-sidebar-toggle aria-label="Mở menu" aria-expanded="false">☰</button>
+                <div class="topbar-title"><span>Hệ thống quản lý</span><strong>Kết quả thi chuẩn đầu ra ngoại ngữ</strong></div>
+                <div class="topbar-account"><partial name="_LoginPartial" /></div>
+            </header>
+            <main class="content" id="main-content">
+                @if (TempData["Success"] is string success)
+                {
+                    <div class="toast-message toast-success" role="status"><span>✓</span>@success<button type="button" aria-label="Đóng thông báo" data-dismiss-toast>×</button></div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="toast-message toast-error" role="alert"><span>!</span>@error<button type="button" aria-label="Đóng thông báo" data-dismiss-toast>×</button></div>
+                }
+                @RenderBody()
+            </main>
+            <footer class="app-footer">HUMG · Hệ thống quản lý kết quả thi chuẩn đầu ra ngoại ngữ</footer>
+        </div>
+    </div>
+    <div class="sidebar-backdrop" data-sidebar-toggle></div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

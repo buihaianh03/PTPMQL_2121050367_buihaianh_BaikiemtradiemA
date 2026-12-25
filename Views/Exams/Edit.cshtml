@@ -1,0 +1,4 @@
+@model DemoMVC.ViewModels.ExamFormViewModel
+@{ ViewData["Title"] = "Sửa kỳ thi"; }
+<section class="page-heading"><div><p class="eyebrow">TỔ CHỨC THI</p><h1>Cập nhật kỳ thi</h1><p class="muted">Thay đổi ngưỡng đạt sẽ ảnh hưởng cách hiển thị trạng thái các kết quả hiện có.</p></div><a class="button button-quiet" asp-action="Details" asp-route-id="@Model.Id">← Chi tiết</a></section>
+<partial name="_Form" model="Model" />

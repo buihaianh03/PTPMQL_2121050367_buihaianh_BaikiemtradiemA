@@ -1,0 +1,17 @@
+@model DemoMVC.ViewModels.PaginationViewModel
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination" aria-label="Phân trang">
+        <span>Trang @Model.Page / @Model.TotalPages</span>
+        <div>
+            @if (Model.Page > 1)
+            {
+                <a asp-all-route-data="Model.RouteValues" asp-route-page="@(Model.Page - 1)" aria-label="Trang trước">← Trước</a>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a asp-all-route-data="Model.RouteValues" asp-route-page="@(Model.Page + 1)" aria-label="Trang sau">Sau →</a>
+            }
+        </div>
+    </nav>
+}

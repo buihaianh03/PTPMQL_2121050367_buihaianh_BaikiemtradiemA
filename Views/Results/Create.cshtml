@@ -1,0 +1,4 @@
+@model DemoMVC.ViewModels.ExamResultFormViewModel
+@{ ViewData["Title"] = "Nhập điểm"; }
+<section class="page-heading"><div><p class="eyebrow">NHẬP KẾT QUẢ</p><h1>Ghi kết quả thi</h1><p class="muted">@Model.StudentName · @Model.StudentCode</p></div><a class="button button-quiet" asp-controller="Exams" asp-action="Details" asp-route-id="@Model.RegistrationId">← Kỳ thi</a></section>
+<partial name="_Form" model="Model" />

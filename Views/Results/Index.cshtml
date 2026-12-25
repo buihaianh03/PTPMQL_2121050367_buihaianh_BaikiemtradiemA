@@ -1,0 +1,26 @@
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.ExamResult>
+@{
+    ViewData["Title"] = "Kết quả thi";
+}
+<section class="page-heading"><div><p class="eyebrow">KẾT QUẢ CHUẨN ĐẦU RA</p><h1>Quản lý kết quả thi</h1><p class="muted">Tra cứu điểm, trạng thái đạt và lịch sử các lần thi</p></div></section>
+<section class="panel">
+    <form method="get" class="filter-form">
+        <label class="search-field"><span aria-hidden="true">⌕</span><input name="q" value="@ViewBag.Query" placeholder="Mã SV, họ tên hoặc kỳ thi..." /></label>
+        <select name="examId"><option value="">Tất cả kỳ thi</option>@foreach(var exam in ViewBag.Exams){<option value="@exam.Id" selected="@(exam.Id == (int?)ViewBag.ExamId)">@exam.ExamCode · @exam.Name</option>}</select>
+        <select name="faculty"><option value="">Tất cả khoa</option>@foreach(string value in ViewBag.Faculties){<option value="@value" selected="@(value == (string?)ViewBag.Faculty)">@value</option>}</select>
+        <select name="className"><option value="">Tất cả lớp</option>@foreach(string value in ViewBag.Classes){<option value="@value" selected="@(value == (string?)ViewBag.ClassName)">@value</option>}</select>
+        <select name="status"><option value="">Mọi kết quả</option><option value="passed" selected="@("passed" == (string?)ViewBag.Status)">Đạt</option><option value="failed" selected="@("failed" == (string?)ViewBag.Status)">Chưa đạt</option></select>
+        <button class="button button-secondary" type="submit">Lọc</button><a class="button button-quiet" asp-action="Index">Xóa lọc</a>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Kỳ thi</th><th>Lần thi</th><th>Điểm</th><th>Ngưỡng đạt</th><th>Trạng thái</th><th>Ngày cập nhật</th><th></th></tr></thead><tbody>
+    @if(Model.Items.Count == 0){<tr><td colspan="8"><div class="empty-state compact"><strong>Chưa có kết quả phù hợp</strong><p>Kết quả chỉ được nhập cho sinh viên đã có trong danh sách dự thi.</p></div></td></tr>}
+    @foreach(var result in Model.Items)
+    {
+        var exam = result.Registration.Exam;
+        var student = result.Registration.Student;
+        var passed = result.Score >= exam.PassingScore;
+        <tr><td><a class="table-primary" asp-controller="Students" asp-action="Details" asp-route-id="@student.Id">@student.FullName</a><small class="table-sub">@student.StudentCode · @student.Faculty · @student.ClassName</small></td><td><a asp-controller="Exams" asp-action="Details" asp-route-id="@exam.Id">@exam.Name</a><small class="table-sub">@exam.ExamCode</small></td><td>Lần @result.AttemptNumber</td><td><strong>@result.Score.ToString("0.##")</strong> / @exam.MaximumScore.ToString("0.##")</td><td>@exam.PassingScore.ToString("0.##")</td><td><span class="status @(passed ? "status-pass" : "status-fail")">@(passed ? "Đạt" : "Chưa đạt")</span></td><td>@result.RecordedAt.ToString("dd/MM/yyyy HH:mm")</td><td><a asp-action="Edit" asp-route-id="@result.Id">Sửa</a></td></tr>
+    }
+    </tbody></table></div>
+    <partial name="_Pagination" model="ViewBag.Pagination" />
+</section>

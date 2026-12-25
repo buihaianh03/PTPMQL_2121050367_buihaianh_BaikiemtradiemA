@@ -1,0 +1,24 @@
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.Exam>
+@{
+    ViewData["Title"] = "Kỳ thi";
+    var now = (DateTime)ViewBag.Now;
+}
+
+<section class="page-heading"><div><p class="eyebrow">TỔ CHỨC THI</p><h1>Quản lý kỳ thi</h1><p class="muted">Lịch thi, danh sách dự thi và cấu hình thang điểm</p></div><a class="button button-primary" asp-action="Create">+ Tạo kỳ thi</a></section>
+<section class="panel">
+    <form method="get" class="filter-form">
+        <label class="search-field"><span aria-hidden="true">⌕</span><input name="q" value="@ViewBag.Query" placeholder="Tìm mã hoặc tên kỳ thi..." /></label>
+        <select name="examType"><option value="">Tất cả loại hình</option>@foreach(string value in ViewBag.ExamTypes){<option value="@value" selected="@(value == (string?)ViewBag.ExamType)">@value</option>}</select>
+        <select name="status"><option value="">Tất cả trạng thái</option><option value="upcoming" selected="@("upcoming" == (string?)ViewBag.Status)">Sắp diễn ra</option><option value="ongoing" selected="@("ongoing" == (string?)ViewBag.Status)">Đang diễn ra</option><option value="finished" selected="@("finished" == (string?)ViewBag.Status)">Đã kết thúc</option></select>
+        <button class="button button-secondary" type="submit">Lọc</button><a class="button button-quiet" asp-action="Index">Xóa lọc</a>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Kỳ thi</th><th>Loại hình</th><th>Thời gian</th><th>Địa điểm</th><th>Danh sách</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    @if (Model.Items.Count == 0){<tr><td colspan="7"><div class="empty-state compact"><strong>Chưa có kỳ thi phù hợp</strong><p>Tạo kỳ thi và cấu hình thang điểm/ngưỡng đạt để nhập kết quả.</p></div></td></tr>}
+    @foreach(var exam in Model.Items)
+    {
+        var state = exam.StatusAt(now);
+        <tr><td><a class="table-primary" asp-action="Details" asp-route-id="@exam.Id">@exam.Name</a><small class="table-sub"><span class="code-chip">@exam.ExamCode</span></small></td><td>@exam.ExamType<small class="table-sub">Thang @exam.MaximumScore.ToString("0.##") · đạt từ @exam.PassingScore.ToString("0.##")</small></td><td>@exam.StartsAt.ToString("dd/MM/yyyy")<small class="table-sub">@exam.StartsAt.ToString("HH:mm") · @exam.DurationMinutes phút</small></td><td>@exam.Location</td><td>@exam.Registrations.Count sinh viên</td><td><span class="status @(state == "Sắp diễn ra" ? "status-pending" : state == "Đang diễn ra" ? "status-live" : "status-neutral")">@state</span></td><td><div class="row-actions"><a asp-action="Details" asp-route-id="@exam.Id">Chi tiết</a><a asp-action="Edit" asp-route-id="@exam.Id">Sửa</a></div></td></tr>
+    }
+    </tbody></table></div>
+    <partial name="_Pagination" model="ViewBag.Pagination" />
+</section>

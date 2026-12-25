@@ -1,0 +1,11 @@
+@model DemoMVC.ViewModels.ExamResultFormViewModel
+<form asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="panel form-panel narrow-form">
+    <input type="hidden" asp-for="Id" /><input type="hidden" asp-for="RegistrationId" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <div class="score-context"><div><span>Sinh viên</span><strong>@Model.StudentName <small>(@Model.StudentCode)</small></strong></div><div><span>Kỳ thi</span><strong>@Model.ExamName <small>(@Model.ExamCode)</small></strong></div></div>
+    <div class="threshold-note">Thang điểm: <strong>@Model.MaximumScore.ToString("0.##")</strong> · Ngưỡng đạt đang cấu hình: <strong>@Model.PassingScore.ToString("0.##")</strong>. Kết quả được xác định tự động khi lưu.</div>
+    <div class="field"><label asp-for="AttemptNumber"></label><input value="@Model.AttemptNumber" readonly /><small>Lần thi được cấp tự động; mỗi lần thi lại tạo một bản ghi lịch sử riêng.</small></div>
+    <div class="field"><label asp-for="Score"></label><input asp-for="Score" type="number" min="0" max="@Model.MaximumScore" step="any" /><span asp-validation-for="Score"></span></div>
+    <div class="field"><label asp-for="Note"></label><textarea asp-for="Note" rows="3"></textarea><span asp-validation-for="Note"></span></div>
+    <div class="form-actions"><a class="button button-quiet" asp-controller="Exams" asp-action="Details" asp-route-id="@Model.RegistrationId">Hủy</a><button type="submit" class="button button-primary">Lưu kết quả</button></div>
+</form>

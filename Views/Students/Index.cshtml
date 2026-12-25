@@ -1,0 +1,47 @@
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.Student>
+@{
+    ViewData["Title"] = "Sinh viên";
+}
+
+<section class="page-heading">
+    <div><p class="eyebrow">DỮ LIỆU ĐÀO TẠO</p><h1>Quản lý sinh viên</h1><p class="muted">Hồ sơ sinh viên và lịch sử dự thi</p></div>
+    <a class="button button-primary" asp-action="Create">+ Thêm sinh viên</a>
+</section>
+
+<section class="panel">
+    <form method="get" class="filter-form">
+        <label class="search-field"><span aria-hidden="true">⌕</span><input name="q" value="@ViewBag.Query" placeholder="Tìm mã sinh viên, họ tên..." /></label>
+        <select name="faculty"><option value="">Tất cả khoa</option>@foreach (string value in ViewBag.Faculties){<option selected="@(value == (string?)ViewBag.Faculty)" value="@value">@value</option>}</select>
+        <select name="className"><option value="">Tất cả lớp</option>@foreach (string value in ViewBag.Classes){<option selected="@(value == (string?)ViewBag.ClassName)" value="@value">@value</option>}</select>
+        <select name="cohort"><option value="">Tất cả khóa</option>@foreach (string value in ViewBag.Cohorts){<option selected="@(value == (string?)ViewBag.Cohort)" value="@value">@value</option>}</select>
+        <select name="sort" aria-label="Sắp xếp">
+            <option value="">Tên A–Z</option><option value="code" selected="@("code" == (string?)ViewBag.Sort)">Mã sinh viên</option><option value="faculty" selected="@("faculty" == (string?)ViewBag.Sort)">Khoa, tên</option>
+        </select>
+        <button class="button button-secondary" type="submit">Lọc</button>
+        <a class="button button-quiet" asp-action="Index">Xóa lọc</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Mã sinh viên</th><th>Họ và tên</th><th>Khoa / Lớp</th><th>Khóa</th><th>Liên hệ</th><th></th></tr></thead>
+            <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="6"><div class="empty-state compact"><strong>Không tìm thấy sinh viên</strong><p>Thay đổi bộ lọc hoặc thêm hồ sơ mới.</p></div></td></tr>
+            }
+            @foreach (var student in Model.Items)
+            {
+                <tr>
+                    <td><span class="code-chip">@student.StudentCode</span></td>
+                    <td><a class="table-primary" asp-action="Details" asp-route-id="@student.Id">@student.FullName</a><small class="table-sub">@student.Gender @if (student.BirthDate.HasValue){<text>· @student.BirthDate.Value.ToString("dd/MM/yyyy")</text>}</small></td>
+                    <td>@student.Faculty<small class="table-sub">@student.ClassName</small></td>
+                    <td>@student.Cohort</td>
+                    <td>@(student.Email ?? "—")<small class="table-sub">@(student.PhoneNumber ?? "Chưa cập nhật")</small></td>
+                    <td><div class="row-actions"><a asp-action="Details" asp-route-id="@student.Id">Chi tiết</a><a asp-action="Edit" asp-route-id="@student.Id">Sửa</a></div></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pagination" model="ViewBag.Pagination" />
+</section>

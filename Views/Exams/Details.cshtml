@@ -1,0 +1,51 @@
+@model DemoMVC.Models.Exam
+@{
+    ViewData["Title"] = "Chi tiết kỳ thi";
+    var state = Model.StatusAt((DateTime)ViewBag.Now);
+    var candidates = (IReadOnlyList<DemoMVC.Models.Student>)ViewBag.CandidateStudents;
+}
+<section class="page-heading"><div><p class="eyebrow">KỲ THI · @Model.ExamCode</p><h1>@Model.Name</h1><p class="muted">@Model.ExamType · @Model.StartsAt.ToString("dd/MM/yyyy HH:mm") · @Model.Location</p></div><div class="heading-actions"><span class="status @(state == "Sắp diễn ra" ? "status-pending" : state == "Đang diễn ra" ? "status-live" : "status-neutral")">@state</span><a class="button button-secondary" asp-action="Edit" asp-route-id="@Model.Id">Sửa kỳ thi</a><a class="button button-quiet" asp-action="Index">Danh sách</a></div></section>
+<section class="stat-grid exam-summary">
+    <article class="mini-stat"><span>Thời lượng</span><strong>@Model.DurationMinutes phút</strong></article>
+    <article class="mini-stat"><span>Danh sách dự thi</span><strong>@Model.Registrations.Count sinh viên</strong></article>
+    <article class="mini-stat"><span>Thang điểm</span><strong>@Model.MaximumScore.ToString("0.##")</strong></article>
+    <article class="mini-stat"><span>Ngưỡng đạt</span><strong>@Model.PassingScore.ToString("0.##")</strong></article>
+</section>
+@if (!string.IsNullOrWhiteSpace(Model.Description)){<section class="panel"><div class="panel-heading"><h2>Mô tả</h2></div><p class="description-text">@Model.Description</p></section>}
+<section class="panel">
+    <div class="panel-heading"><div><h2>Danh sách dự thi</h2><p class="muted">Mỗi sinh viên chỉ xuất hiện một lần trong kỳ thi; có thể nhập nhiều lần thi lại.</p></div></div>
+    @if (candidates.Count > 0)
+    {
+        <form asp-action="AddStudents" asp-route-id="@Model.Id" method="post" class="candidate-form">
+            <div class="candidate-list">
+                @foreach(var student in candidates)
+                {
+                    <label class="candidate-item"><input type="checkbox" name="studentIds" value="@student.Id" /><span><strong>@student.FullName</strong><small>@student.StudentCode · @student.Faculty · @student.ClassName</small></span></label>
+                }
+            </div>
+            <button type="submit" class="button button-primary">Thêm sinh viên đã chọn</button>
+        </form>
+    }
+    else{<div class="empty-state compact"><strong>Không còn sinh viên để thêm</strong><p>Thêm sinh viên mới hoặc kiểm tra danh sách hiện có.</p></div>}
+    <div class="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Khoa / Lớp</th><th>Ngày thêm</th><th>Kết quả / lần thi</th><th></th></tr></thead><tbody>
+    @if(Model.Registrations.Count == 0){<tr><td colspan="5"><div class="empty-state compact"><strong>Danh sách dự thi đang trống</strong><p>Chọn sinh viên phía trên để đăng ký dự thi.</p></div></td></tr>}
+    @foreach(var registration in Model.Registrations.OrderBy(item => item.Student.StudentCode))
+    {
+        <tr><td><a class="table-primary" asp-controller="Students" asp-action="Details" asp-route-id="@registration.StudentId">@registration.Student.FullName</a><small class="table-sub">@registration.Student.StudentCode</small></td><td>@registration.Student.Faculty<small class="table-sub">@registration.Student.ClassName · Khóa @registration.Student.Cohort</small></td><td>@registration.RegisteredAt.ToString("dd/MM/yyyy")</td><td>
+            @if(registration.Results.Count == 0){<span class="status status-pending">Chưa nhập điểm</span>}
+            @foreach(var result in registration.Results.OrderBy(item => item.AttemptNumber)){<div class="result-line"><span>Lần @result.AttemptNumber: @result.Score.ToString("0.##")</span><span class="status @(result.Score >= Model.PassingScore ? "status-pass" : "status-fail")">@(result.Score >= Model.PassingScore ? "Đạt" : "Chưa đạt")</span><a asp-controller="Results" asp-action="Edit" asp-route-id="@result.Id">Sửa</a></div>}
+        </td><td><div class="row-actions"><a asp-controller="Results" asp-action="Create" asp-route-registrationId="@registration.Id">@(registration.Results.Count == 0 ? "Nhập điểm" : "Thi lại")</a>
+            @if(registration.Results.Count == 0){<form asp-action="RemoveStudent" asp-route-id="@Model.Id" method="post"><input type="hidden" name="registrationId" value="@registration.Id" /><button class="link-button" type="submit">Gỡ</button></form>}
+        </div></td></tr>
+    }
+    </tbody></table></div>
+</section>
+<section class="danger-zone"><p>Xóa chỉ khả dụng khi kỳ thi chưa có danh sách dự thi.</p><button class="button button-danger-outline" type="button" data-dialog-open="delete-exam">Xóa kỳ thi</button></section>
+<dialog class="confirm-dialog" id="delete-exam" aria-labelledby="delete-exam-title">
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="warning-icon">!</div><h2 id="delete-exam-title">Xóa kỳ thi?</h2>
+        <p><strong>@Model.Name</strong> · @Model.ExamCode</p>
+        <p>Kỳ thi có danh sách dự thi hoặc kết quả sẽ được giữ lại để bảo toàn lịch sử.</p>
+        <div class="form-actions"><button class="button button-quiet" type="button" data-dialog-close>Hủy</button><button class="button button-danger" type="submit">Xác nhận xóa</button></div>
+    </form>
+</dialog>

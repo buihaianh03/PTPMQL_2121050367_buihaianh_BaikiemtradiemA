@@ -1,0 +1,7 @@
+@model DemoMVC.Models.Exam
+@{ ViewData["Title"] = "Xóa kỳ thi"; }
+<section class="page-heading"><div><p class="eyebrow">XÁC NHẬN THAO TÁC</p><h1>Xóa kỳ thi</h1><p class="muted">Thao tác này không thể hoàn tác.</p></div></section>
+<section class="panel confirm-panel"><div class="warning-icon">!</div><h2>Bạn có chắc muốn xóa kỳ thi?</h2><p><strong>@Model.Name</strong> · @Model.ExamCode</p>
+    @if(Model.Registrations.Count > 0){<p class="inline-alert">Kỳ thi đã có sinh viên dự thi. Không thể xóa vì sẽ ảnh hưởng lịch sử và kết quả.</p><a class="button button-secondary" asp-action="Details" asp-route-id="@Model.Id">Quay lại kỳ thi</a>}
+    else{<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions"><a class="button button-quiet" asp-action="Index">Hủy</a><button class="button button-danger" type="submit">Xác nhận xóa</button></form>}
+</section>
